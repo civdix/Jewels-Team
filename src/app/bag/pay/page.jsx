@@ -2,15 +2,12 @@
 
 import PriceDetails from "@/components/order/price-breakdown";
 import CustomNavbar from "@/components/ui/CustomNavbar";
-import AuthContext from "@/context/authContext";
-import { setPaymentMode } from "@/redux/slice/bagSlice";
+import { setPaymentMode } from "@/store/slice/bagSlice";
 import axios from "axios";
 import { useRouter } from "nextjs-toploader/app";
-import { useState, useEffect, useContext } from "react";
+import { useState } from "react";
 import toast, { Toaster } from "react-hot-toast";
 import { CgRadioCheck, CgRadioChecked } from "react-icons/cg";
-import { FiCheck, FiX } from "react-icons/fi";
-import { RotatingLines } from "react-loader-spinner";
 import { useDispatch, useSelector } from "react-redux";
 
 export default function PaymentPage() {
@@ -126,15 +123,7 @@ export default function PaymentPage() {
             className="bg-black text-white flex flex-row justify-center items-center font-semibold text-lg w-full h-12 py-2"
           >
             {loading ? (
-              <RotatingLines
-                visible={true}
-                height="30"
-                width="30"
-                strokeColor="white"
-                strokeWidth="5"
-                animationDuration="0.75"
-                ariaLabel="rotating-lines-loading"
-              />
+              <span className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-white border-t-transparent" />
             ) : (
               'PLACE ORDER'
             )}
