@@ -8,7 +8,10 @@ function Traditional() {
     <div>
         <Features />
         <CloserLook />
-        <VirtualTryOn />
+        <VirtualTryOn
+          heading="Traditional Jewelry Try On"
+          details="Preview traditional pieces on your photo and compare styles instantly."
+        />
     </div>
   )
 }

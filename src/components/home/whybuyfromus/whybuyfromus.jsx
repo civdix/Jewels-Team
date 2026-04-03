@@ -1,6 +1,6 @@
 "use client";
 import React from "react";
-import Image1 from "@/public/images/home/whybuyfromus/whybuyfromus_bgimg.avif";
+import Image1 from "@/public/images/home/whybuyfromus/whybuyfromus_bgimg.webp";
 import Image2 from "@/public/images/home/whybuyfromus/whybuyfromus_bgimg2.jpg";
 import Image from "next/image";
 

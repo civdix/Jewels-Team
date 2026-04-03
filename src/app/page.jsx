@@ -14,6 +14,7 @@ import JewelryNavigation from "@/components/home/navigation-menu/navigation-menu
 import JewelryCategoryToggle from "@/components/home/navigation-menu/category-toggle";
 import Features from "@/components/category/traditional/features";
 import VirtualTryOn from "@/components/category/traditional/virtual-tryon";
+import Link from "next/link";
 
 export default function Home() {
   return (
@@ -35,7 +36,18 @@ export default function Home() {
       </div> */}
       {/* <Storytelling /> */}
       {/* <CloserLook /> */}
-      {/* <VirtualTryOn /> */}
+      <div className="px-4 md:px-8 pt-6 flex justify-center">
+        <Link
+          href="/virtual-try-on"
+          className="inline-flex items-center rounded-full bg-black text-white px-6 py-3 text-sm md:text-base hover:bg-gray-800 transition-colors"
+        >
+          Open Dedicated Virtual Try On Page
+        </Link>
+      </div>
+      <VirtualTryOn
+        heading="Virtual Try On"
+        details="Try your favorite designs on your own photo in a few clicks."
+      />
       <Footer />
     </div>
   );

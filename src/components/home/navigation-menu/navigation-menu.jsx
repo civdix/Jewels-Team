@@ -1,5 +1,6 @@
 "use client"
 import React, { useState } from 'react';
+import Link from 'next/link';
 
 export default function JewelryNavigation() {
   const [hoveredTab, setHoveredTab] = useState(null);
@@ -149,6 +150,15 @@ export default function JewelryNavigation() {
               </button>
             </li>
           ))}
+
+          <li>
+            <Link
+              href="/virtual-try-on"
+              className="text-base font-semibold text-black border border-black px-4 py-2 rounded-full hover:bg-black hover:text-white transition-colors"
+            >
+              Virtual Try On
+            </Link>
+          </li>
         </ul>
 
         {hoveredTab && dropdownContent[hoveredTab] && (
