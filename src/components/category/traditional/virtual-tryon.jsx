@@ -6,7 +6,7 @@ import CustomHeading from "@/components/ui/heading/custom-heading";
 import { GoogleGenAI } from "@google/genai";
 
 const ai = new GoogleGenAI({
-  apiKey: process.env.NEXT_PUBLIC_GEMINI_API_KEY || process.env.GEMINI_API_KEY,
+  apiKey: process.env.NEXT_PUBLIC_GEMINI_API_KEY,
 });
 
 const TRY_ON_PRODUCTS = [
