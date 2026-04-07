@@ -1,3 +1,4 @@
+import Image from "next/image";
 import React from "react";
 
 export default function LoginPage() {
@@ -5,8 +6,10 @@ export default function LoginPage() {
     <div className="min-h-screen flex flex-col md:flex-row">
       {/* Left side: image/hero */}
       <div className="md:w-1/2 bg-gradient-to-b from-cta to-white flex items-center justify-center p-8">
-        <img
-          src="https://i.pinimg.com/1200x/6e/0f/79/6e0f793493ef2bb708d9ff316b033eb8.jpg"
+        <Image
+          src="/image/login-hero.png"
+          width={500}
+          height={500}
           alt="Candle ambiance"
           className="rounded-lg shadow-lg object-cover w-full h-full"
         />

@@ -3,7 +3,6 @@ import React from "react";
 import { CiUser } from "react-icons/ci";
 import { GoPackage } from "react-icons/go";
 import { IoIosHeartEmpty } from "react-icons/io";
-import { AiOutlineSetting } from 'react-icons/ai';
 
 function SideBarFooter({ closeDrawer }) {
 
@@ -55,14 +54,8 @@ function SideBarFooter({ closeDrawer }) {
         className="flex flex-row gap-2 items-center"
         onClick={() => {
           closeDrawer();
-          router.push("/settings");
         }}
       >
-        <AiOutlineSetting
-          size={30}
-          className="text-grayColor p-1 bg-lightBackground rounded-full"
-        />
-        <p>Setting</p>
       </div>
     </div>
   );

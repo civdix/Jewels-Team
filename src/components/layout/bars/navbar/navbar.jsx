@@ -44,7 +44,9 @@ function NavBar() {
         </div>
       </div>
 
-      <div className="brand-text text-5xl">Jewels</div>
+      <div className="brand-text text-5xl" onClick={()=>{
+        window.location.href='/'
+      }}>Jewels</div>
 
       <div className="flex flex-row place-content-end items-center gap-2">
         <HiOutlineHeart

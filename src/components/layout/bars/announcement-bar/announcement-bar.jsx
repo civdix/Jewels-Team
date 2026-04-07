@@ -25,7 +25,7 @@ function AnnouncementBar() {
         <CarouselContent>
           <CarouselItem>FREE SHIPPING</CarouselItem>
           <CarouselItem>CASH ON DELIVERY</CarouselItem>
-          <CarouselItem>Get ₹100 off on your first purchase</CarouselItem>
+          <CarouselItem>Try Jewellery Now on <a href="/virtual-try-on" className="text-white underline">Virtual Jewellery Now</a></CarouselItem>
         </CarouselContent>
       </Carousel>
   )

@@ -4,12 +4,25 @@ import Link from 'next/link';
 
 export default function JewelryNavigation() {
   const [hoveredTab, setHoveredTab] = useState(null);
+  const [closeTimer, setCloseTimer] = useState(null);
+
+  const clearCloseTimer = () => {
+    if (closeTimer) {
+      clearTimeout(closeTimer);
+      setCloseTimer(null);
+    }
+  };
+
+  const scheduleClose = () => {
+    clearCloseTimer();
+    const timer = setTimeout(() => setHoveredTab(null), 150);
+    setCloseTimer(timer);
+  };
 
   const mainNavItems = [
     'Gifts',
     'Jewelry',
-    'Love & Engagement',
-    'Home & Accessories',
+    'Women\'s',
     "Men's"
   ];
 
@@ -30,9 +43,9 @@ export default function JewelryNavigation() {
         {
           title: 'By Price',
           links: [
-            'Under $500',
-            'Under $1,000',
-            'Under $5,000'
+            'Under ₹32,000',
+            'Under ₹64,000',
+            'Under ₹3,20,000'
           ]
         }
       ]
@@ -60,46 +73,31 @@ export default function JewelryNavigation() {
         }
       ]
     },
-    'Love & Engagement': {
+    'Women\'s': {
       sections: [
         {
-          title: 'Engagement Suite',
+          title: 'Women\'s Jewelry',
           links: [
-            'Engagement Rings & Bands',
-            'The Guide To Diamonds',
-            'A Lifetime Of Service',
-            'Diamond Souce Initiative',
-            'Book An Appointment With A Diamond Expert',
-            'Explore All Engagement'
+            'Women\'s Rings',
+            'Women\'s Bracelets',
+            'Women\'s Necklaces',
+            'Women\'s Earrings',
+            'Shop All Women\'s Jewelry'
           ]
         },
         {
-          title: 'Wedding',
+          title: 'Women\'s Accessories',
           links: [
-            "Men's Wedding Bands",
-            "Women's Wedding Bands"
-          ]
-        }
-      ]
-    },
-    'Home & Accessories': {
-      sections: [
-        {
-          title: 'Home Décor',
-          links: [
-            'Decorative Objects',
-            'Tableware',
-            'Barware',
-            'Desk Accessories',
-            'Shop All Home'
+            'Watches',
+            // 'Leather Goods',
+            'Jewelry Boxes'
           ]
         },
-        {
-          title: 'Accessories',
+         {
+          title: 'Women\'s Shadi Special',
           links: [
-            'Leather Goods',
-            'Personal Accessories',
-            'Travel'
+            // 'Leather Goods',
+            'Click here'
           ]
         }
       ]
@@ -120,7 +118,7 @@ export default function JewelryNavigation() {
           title: "Men's Accessories",
           links: [
             'Watches',
-            'Leather Goods',
+            // 'Leather Goods',
             'Money Clips'
           ]
         }
@@ -136,8 +134,11 @@ export default function JewelryNavigation() {
             <li 
               key={item} 
               className="relative"
-              onMouseEnter={() => setHoveredTab(item)}
-              onMouseLeave={() => setHoveredTab(null)}
+              onMouseEnter={() => {
+                clearCloseTimer();
+                setHoveredTab(item);
+              }}
+              onMouseLeave={scheduleClose}
             >
               <button
                 className={`text-base font-normal transition-colors hover:text-gray-600 ${
@@ -164,8 +165,8 @@ export default function JewelryNavigation() {
         {hoveredTab && dropdownContent[hoveredTab] && (
           <div 
             className="absolute left-0 right-0 top-full mt-0 bg-white shadow-lg z-50 border-t border-gray-200"
-            onMouseEnter={() => setHoveredTab(hoveredTab)}
-            onMouseLeave={() => setHoveredTab(null)}
+            onMouseEnter={clearCloseTimer}
+            onMouseLeave={scheduleClose}
           >
             <div className="max-w-4xl mx-auto px-4 py-8">
               <div className="grid grid-cols-2 gap-16">

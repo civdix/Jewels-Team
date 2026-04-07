@@ -9,6 +9,25 @@ const ai = new GoogleGenAI({
   apiKey: process.env.NEXT_PUBLIC_GEMINI_API_KEY,
 });
 
+const LOADING_QUOTES = [
+  {
+    lang: "English",
+    text: "Jewelry is the most transformative thing you can wear. - Iris Apfel",
+  },
+  {
+    lang: "English",
+    text: "A diamond is forever.",
+  },
+  {
+    lang: "Hindi",
+    text: "आभूषण केवल सजावट नहीं, आत्मविश्वास की चमक हैं।",
+  },
+  {
+    lang: "Hindi",
+    text: "सोना आग में तपकर निखरता है।",
+  },
+];
+
 const TRY_ON_PRODUCTS = [
   "69b6553923f47b196238f6bb9d1f080d.jpg",
   "7f12615ae8b7c7afb3bd83c4c996a119.jpg",
@@ -47,12 +66,14 @@ export default function VirtualTryOn({
 }) {
   const [isDragging, setIsDragging] = useState(false);
   const [preview, setPreview] = useState(null);
+  const [previewSource, setPreviewSource] = useState("Upload your photo to see it here.");
   const [userImageBase64, setUserImageBase64] = useState(null);
   const [imageUrl, setImageUrl] = useState("");
   const [prompt, setPrompt] = useState("");
   const [selectedProduct, setSelectedProduct] = useState(TRY_ON_PRODUCTS[0]);
   const [selectedProductBase64, setSelectedProductBase64] = useState(null);
   const [isGenerating, setIsGenerating] = useState(false);
+  const [quoteIndex, setQuoteIndex] = useState(0);
 
   const selectedProductPath = useMemo(
     () => `/image/tryonai/${encodeURIComponent(selectedProduct)}`,
@@ -86,11 +107,40 @@ export default function VirtualTryOn({
     };
   }, [selectedProduct, selectedProductPath]);
 
+  useEffect(() => {
+    if (!preview) {
+      setPreviewSource("Upload your photo to see it here.");
+      return undefined;
+    }
+
+    setPreviewSource(preview);
+
+    return () => {
+      URL.revokeObjectURL(preview);
+    };
+  }, [preview]);
+
+  useEffect(() => {
+    if (!isGenerating) return undefined;
+
+    const timer = window.setInterval(() => {
+      setQuoteIndex((current) => (current + 1) % LOADING_QUOTES.length);
+    }, 2400);
+
+    return () => window.clearInterval(timer);
+  }, [isGenerating]);
+
   const handleImageChange = async (event) => {
     const file = event.target.files?.[0];
     if (!file) return;
 
-    setPreview(URL.createObjectURL(file));
+    const nextPreview = URL.createObjectURL(file);
+    setPreview((currentPreview) => {
+      if (currentPreview) {
+        URL.revokeObjectURL(currentPreview);
+      }
+      return nextPreview;
+    });
     const base64 = await toBase64(file);
     setUserImageBase64(base64);
   };
@@ -112,6 +162,8 @@ export default function VirtualTryOn({
       handleImageChange({ target: { files: [file] } });
     }
   };
+
+  const loadingQuote = LOADING_QUOTES[quoteIndex];
 
   const generateImage = async () => {
     if (!selectedProductBase64) {
@@ -171,10 +223,10 @@ export default function VirtualTryOn({
       <CustomHeading text={heading} />
       <p className="max-w-3xl mx-auto text-center text-sm md:text-base text-gray-600 mb-8">{details}</p>
 
-      <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-1 bg-white rounded-xl border p-4">
+      <div className="max-w-7xl mx-auto grid grid-cols-1 gap-6 xl:grid-cols-[1.05fr_1fr_1fr]">
+        <div className="bg-white rounded-2xl border border-gray-200 p-4 shadow-sm">
           <h3 className="font-semibold mb-3">Choose Jewelry</h3>
-          <div className="grid grid-cols-2 gap-3 max-h-[520px] overflow-auto pr-1">
+          <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-2 gap-3 max-h-[520px] overflow-auto pr-1">
             {TRY_ON_PRODUCTS.map((item) => {
               const src = `/image/tryonai/${encodeURIComponent(item)}`;
               const active = selectedProduct === item;
@@ -193,7 +245,7 @@ export default function VirtualTryOn({
                     width={240}
                     height={240}
                     alt={item}
-                    className="rounded-md w-full h-28 object-cover"
+                    className="rounded-md w-full h-24 sm:h-28 object-cover"
                   />
                   <p className="text-xs mt-2 truncate">{item}</p>
                 </button>
@@ -202,57 +254,102 @@ export default function VirtualTryOn({
           </div>
         </div>
 
-        <div className="lg:col-span-1 bg-white rounded-xl border p-4">
+        <div className="bg-white rounded-2xl border border-gray-200 p-4 shadow-sm flex flex-col gap-4">
           <h3 className="font-semibold mb-3">Upload Your Image</h3>
           <div
-            className={`border-2 border-dashed rounded-lg p-5 text-center transition-colors ${
+            className={`relative min-h-[360px] sm:min-h-[420px] overflow-hidden border-2 border-dashed rounded-2xl transition-colors ${
               isDragging ? "border-blue-500 bg-blue-50" : "border-gray-300 bg-gray-50"
             }`}
             onDragOver={handleDragOver}
             onDragLeave={handleDragLeave}
             onDrop={handleDrop}
           >
-            <input type="file" accept="image/*" onChange={handleImageChange} className="mb-3 w-full" />
-            <p className="text-sm text-gray-600">Choose image or drag and drop</p>
-            <p className="text-xs text-gray-500">JPG, JPEG, PNG, WEBP</p>
-          </div>
-
-          <input
-            type="text"
-            value={prompt}
-            onChange={(e) => setPrompt(e.target.value)}
-            placeholder="Optional prompt for styling"
-            className="border mt-4 p-2 w-full rounded-md"
-          />
-
-          <button
-            onClick={generateImage}
-            disabled={isGenerating}
-            className="mt-4 w-full px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 disabled:opacity-70"
-          >
-            {isGenerating ? "Generating..." : "Generate Try-On"}
-          </button>
-        </div>
-
-        <div className="lg:col-span-1 bg-white rounded-xl border p-4">
-          <h3 className="font-semibold mb-3">Result</h3>
-          <div className="space-y-4">
-            {preview && (
-              <div>
-                <p className="text-sm mb-2">Uploaded Image</p>
-                <img src={preview} alt="Uploaded preview" className="rounded-md w-full object-cover" />
+            {preview ? (
+              <div className="absolute inset-0">
+                <Image
+                  src={previewSource}
+                  alt="Uploaded preview"
+                  fill
+                  sizes="(max-width: 1280px) 100vw, 33vw"
+                  className="object-cover"
+                  unoptimized
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
+                <div className="absolute bottom-0 left-0 right-0 p-4 text-white">
+                  <p className="text-sm font-medium">Original upload</p>
+                  <p className="text-xs text-white/80">This preview fills the drop area so you can check the framing quickly.</p>
+                </div>
+              </div>
+            ) : (
+              <div className="flex h-full min-h-[360px] sm:min-h-[420px] flex-col items-center justify-center p-6 text-center">
+                <input
+                  id="tryon-upload"
+                  type="file"
+                  accept="image/*"
+                  onChange={handleImageChange}
+                  className="sr-only"
+                />
+                <label
+                  htmlFor="tryon-upload"
+                  className="cursor-pointer rounded-full border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-100"
+                >
+                  Choose image
+                </label>
+                <p className="mt-4 text-sm text-gray-600">Or drag and drop your image here</p>
+                <p className="text-xs text-gray-500">JPG, JPEG, PNG, WEBP</p>
               </div>
             )}
+          </div>
 
+          <div className="space-y-3">
+            <input
+              type="text"
+              value={prompt}
+              onChange={(e) => setPrompt(e.target.value)}
+              placeholder="Optional prompt for styling"
+              className="border border-gray-300 mt-1 p-3 w-full rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-200"
+            />
+
+            <button
+              onClick={generateImage}
+              disabled={isGenerating}
+              className="w-full px-4 py-3 bg-blue-600 text-white rounded-xl hover:bg-blue-700 disabled:opacity-70 disabled:cursor-not-allowed"
+            >
+              {isGenerating ? "Generating..." : "Generate Try-On"}
+            </button>
+
+            {isGenerating && (
+              <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+                <p className="font-medium">{loadingQuote.lang}</p>
+                <p className="mt-1">{loadingQuote.text}</p>
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className="bg-white rounded-2xl border border-gray-200 p-4 shadow-sm">
+          <h3 className="font-semibold mb-3">Result</h3>
+          <div className="space-y-4">
             {imageUrl && (
-              <div>
-                <p className="text-sm mb-2">Virtual Try-On Output</p>
-                <img src={imageUrl} alt="Merged result" className="rounded-md w-full object-cover" />
+              <div className="space-y-2">
+                <p className="text-sm font-medium text-gray-700">Virtual Try-On Output</p>
+                <div className="relative overflow-hidden rounded-2xl border border-gray-200 bg-gray-100 aspect-[4/5] sm:aspect-[3/4]">
+                  <Image
+                    src={imageUrl}
+                    alt="Merged result"
+                    fill
+                    sizes="(max-width: 1280px) 100vw, 33vw"
+                    className="object-cover"
+                    unoptimized
+                  />
+                </div>
               </div>
             )}
 
             {!preview && !imageUrl && (
-              <p className="text-sm text-gray-500">Your output will appear here after generation.</p>
+              <div className="rounded-2xl border border-dashed border-gray-300 bg-gray-50 p-6 text-sm text-gray-500">
+                Your uploaded photo and the generated output will appear here after generation.
+              </div>
             )}
           </div>
         </div>
